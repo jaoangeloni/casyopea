@@ -41,13 +41,14 @@ plugins and MCP servers orbit it, with a list that counts and names them.
 
 ## Install
 
-Try it without installing:
+With npm, on Linux or Windows:
 
 ```sh
-npx casyopea
+npx casyopea                    # try it without installing
+npm install --global casyopea   # install it
 ```
 
-Or install it with `npm install --global casyopea`. Without Node, on Linux:
+Without Node, on Linux:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/jaoangeloni/casyopea/main/install.sh | sh
