@@ -1,0 +1,18 @@
+name: Missing logo
+description: An MCP server that shows its initial instead of its logo
+labels: [logo]
+body:
+  - type: input
+    id: server
+    attributes:
+      label: Server name
+      description: The name it has in your setup
+    validations:
+      required: true
+  - type: input
+    id: brand
+    attributes:
+      label: Brand
+      description: Whose logo it is, with a link to it if you have one
+    validations:
+      required: true

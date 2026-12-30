@@ -1,0 +1,14 @@
+[package]
+name = "casyopea-sky"
+description = "Draws an AI coding setup as a star system made of braille dots"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+unicode-width = "0.2"
