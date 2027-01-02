@@ -22,7 +22,7 @@ checksum = "3b5a669bcc736fea33ebf6dd91582933f8a3a409fec6b08e0a36d401736a86a6"
 
 [[package]]
 name = "casyopea"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "casyopea-sky",
  "crossterm",
@@ -35,7 +35,7 @@ dependencies = [
 
 [[package]]
 name = "casyopea-sky"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "unicode-width",
 ]
