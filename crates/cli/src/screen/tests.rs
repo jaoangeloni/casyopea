@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use casyopea_sky::{Detail, Host, Ink, Line, Palette, Scene, Setup, Shapes, Theme};
+use casyopea_sky::{Detail, Host, Ink, Line, Palette, Scene, Setup, Shapes, Theme, twinkle};
 
 use super::Screen;
 use crate::paint::Painter;
@@ -62,6 +62,7 @@ impl Terminal {
         let number = value.parse().unwrap_or(0);
         match command {
             "A" => self.row -= number,
+            "B" => self.row += number,
             "E" => (self.row, self.column) = (self.row + number, 0),
             "G" => self.column = number - 1,
             "J" => self.pixels.retain(|&(row, _), _| row < self.row),
@@ -100,17 +101,46 @@ fn partial_updates_match_a_full_redraw() {
         for frame in 0..30 {
             let seconds = frame as f32 / 12.0;
             living.out.clear();
-            living.draw(&scene, scene.frame(seconds)).expect("draws");
+            living
+                .draw(&scene, scene.frame(seconds), seconds)
+                .expect("draws");
             updated.receive(&living.out);
             assert_eq!(updated.row, 0);
             assert!(frame == 0 || !living.out.contains(&b'\n'));
 
             let mut redrawn = Terminal::default();
             let mut fresh = screen(size);
-            fresh.draw(&scene, scene.frame(seconds)).expect("draws");
+            fresh
+                .draw(&scene, scene.frame(seconds), seconds)
+                .expect("draws");
             redrawn.receive(&fresh.out);
             assert_eq!(updated.pixels, redrawn.pixels, "{detail:?} frame {frame}");
         }
+    }
+}
+
+#[test]
+fn the_star_in_the_name_twinkles_in_place() {
+    let scene = busy_scene(Detail::Normal);
+    let spot = scene
+        .panel
+        .star_in_name
+        .expect("the panel carries the name");
+    let at = (
+        scene.panel_top() + spot.row,
+        scene.panel_left() + spot.column,
+    );
+    let mut terminal = Terminal::default();
+    let mut living = screen((160, 48));
+    for seconds in [0.0, 0.35, 0.85, 1.25] {
+        living
+            .draw(&scene, scene.frame(seconds), seconds)
+            .expect("draws");
+        terminal.receive(&living.out);
+        terminal.row = 0;
+        living.out.clear();
+        assert_eq!(terminal.pixels[&at].0, twinkle(seconds));
+        assert_eq!(terminal.pixels[&(at.0, at.1 + 1)].0, 'p');
     }
 }
 
@@ -119,14 +149,14 @@ fn changing_scenes_leaves_nothing_behind() {
     let (large, small) = (busy_scene(Detail::Normal), busy_scene(Detail::Compact));
     let mut changed = Terminal::default();
     let mut living = screen((160, 48));
-    living.draw(&large, large.frame(1.0)).expect("draws");
+    living.draw(&large, large.frame(1.0), 1.0).expect("draws");
     living.restart((160, 48), Palette::default());
-    living.draw(&small, small.frame(1.0)).expect("draws");
+    living.draw(&small, small.frame(1.0), 1.0).expect("draws");
     changed.receive(&living.out);
 
     let mut expected = Terminal::default();
     let mut fresh = screen((160, 48));
-    fresh.draw(&small, small.frame(1.0)).expect("draws");
+    fresh.draw(&small, small.frame(1.0), 1.0).expect("draws");
     expected.receive(&fresh.out);
     assert_eq!(changed.pixels, expected.pixels);
 }
@@ -140,7 +170,9 @@ fn a_panel_taller_than_the_sky_is_drawn_whole() {
     let mut terminal = Terminal::default();
     let mut living = screen((160, 48));
     for seconds in [1.0, 2.0] {
-        living.draw(&scene, scene.frame(seconds)).expect("draws");
+        living
+            .draw(&scene, scene.frame(seconds), seconds)
+            .expect("draws");
     }
     living.leave().expect("leaves");
     terminal.receive(&living.out);
@@ -155,7 +187,7 @@ fn small_terminals_are_never_overflowed() {
     for (columns, rows) in [(40, 12), (40, 32), (1, 2), (0, 0)] {
         let mut terminal = Terminal::default();
         let mut living = screen((columns, rows));
-        living.draw(&scene, scene.frame(1.0)).expect("draws");
+        living.draw(&scene, scene.frame(1.0), 1.0).expect("draws");
         terminal.receive(&living.out);
         assert!(terminal.lowest < usize::from(rows).max(1));
         let widest = terminal.pixels.keys().map(|&(_, column)| column + 1).max();

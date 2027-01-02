@@ -4,8 +4,10 @@ use crate::detail::Detail;
 use crate::setup::{Kind, Setup};
 use crate::text::{server_name, shorten};
 use crate::theme::Ink;
+use crate::twinkle::twinkle;
 
-const APP_NAME: &str = "Casyopea";
+const APP_NAME_AROUND_STAR: [&str; 2] = ["casy", "pea"];
+const APP_NAME_WIDTH: usize = APP_NAME_AROUND_STAR[0].len() + 1 + APP_NAME_AROUND_STAR[1].len();
 const LABEL_WIDTH: usize = 13;
 const LIST_WIDTH: usize = 37;
 const LINES_OF_NAMES: usize = 2;
@@ -26,6 +28,13 @@ pub struct Line(pub Vec<Span>);
 #[derive(Clone, Debug, Default)]
 pub struct Panel {
     pub lines: Vec<Line>,
+    pub star_in_name: Option<Spot>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Spot {
+    pub row: usize,
+    pub column: usize,
 }
 
 impl Line {
@@ -93,13 +102,24 @@ impl Panel {
                 framed.plain(format!("{gap} │"), Ink::Track)
             }));
         }
-        let rule = "─".repeat(width - APP_NAME.len() - 1);
+        let rule = "─".repeat(width - APP_NAME_WIDTH - 1);
+        let [before_star, after_star] = APP_NAME_AROUND_STAR;
         let bottom = Line::default()
             .plain(format!("╰{rule} "), Ink::Track)
-            .plain(APP_NAME, Ink::Muted)
+            .plain(before_star, Ink::Muted);
+        let star_in_name = Spot {
+            row: lines.len(),
+            column: bottom.width(),
+        };
+        let bottom = bottom
+            .plain(twinkle(0.0).to_string(), Ink::Star)
+            .plain(after_star, Ink::Muted)
             .plain(" ─╯", Ink::Track);
         lines.push(bottom);
-        Self { lines }
+        Self {
+            lines,
+            star_in_name: Some(star_in_name),
+        }
     }
 
     pub fn boxed(content: Vec<Line>, ink: Ink) -> Self {
@@ -111,7 +131,10 @@ impl Panel {
             boxed.plain("│", ink)
         }));
         lines.push(Line::default().plain(format!("╰{rule}╯"), ink));
-        Self { lines }
+        Self {
+            lines,
+            star_in_name: None,
+        }
     }
 
     pub fn beside(mut self, right: Self) -> Self {
@@ -127,7 +150,7 @@ impl Panel {
 }
 
 fn inner_width<'a>(title: &Line, lines: impl Iterator<Item = &'a Line>) -> usize {
-    let narrowest = title.width().max(APP_NAME.len()) + 2;
+    let narrowest = title.width().max(APP_NAME_WIDTH) + 2;
     lines.map(Line::width).fold(narrowest, usize::max)
 }
 

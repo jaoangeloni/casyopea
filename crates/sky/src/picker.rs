@@ -75,6 +75,7 @@ impl Picker<'_> {
         });
         let margin = Panel {
             lines: vec![Line::default().plain(" ", Ink::Track); SAMPLE_HEIGHT + 2],
+            star_in_name: None,
         };
         let tiles = tiles.fold(margin, Panel::beside);
         std::iter::once(title).chain(tiles.lines).collect()

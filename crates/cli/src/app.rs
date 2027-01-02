@@ -72,8 +72,8 @@ impl App {
                     screen.restart(self.size, self.settings.palette);
                 }
             }
-            let grid = self.scene.frame(started.elapsed().as_secs_f32());
-            screen.draw(&self.scene, grid)?;
+            let seconds = started.elapsed().as_secs_f32();
+            screen.draw(&self.scene, self.scene.frame(seconds), seconds)?;
             match self.wait_until(frame_started + FRAME)? {
                 Some(Change::Quit) => break,
                 Some(Change::Redraw) => screen.restart(self.size, self.settings.palette),
@@ -83,8 +83,8 @@ impl App {
         let detail = self.scene.detail();
         let last_scene = Scene::new(&self.reading.setup, self.settings.shapes, detail);
         screen.restart(self.size, self.settings.palette);
-        let grid = last_scene.frame(started.elapsed().as_secs_f32());
-        screen.draw(&last_scene, grid)?;
+        let seconds = started.elapsed().as_secs_f32();
+        screen.draw(&last_scene, last_scene.frame(seconds), seconds)?;
         screen.leave()?;
         self.saved?;
         Ok(self.reading.unreadable)

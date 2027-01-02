@@ -1,7 +1,9 @@
 use std::io::{self, Write};
 
-use casyopea_sky::{Cell, Grid, Line, Palette, Scene};
-use crossterm::cursor::{MoveToColumn, MoveToNextLine, MoveUp, RestorePosition, SavePosition};
+use casyopea_sky::{Cell, Grid, Ink, Line, Palette, Scene, twinkle};
+use crossterm::cursor::{
+    MoveDown, MoveToColumn, MoveToNextLine, MoveUp, RestorePosition, SavePosition,
+};
 use crossterm::queue;
 use crossterm::style::{Attribute, Print, ResetColor, SetAttribute, SetForegroundColor};
 use crossterm::terminal::{BeginSynchronizedUpdate, Clear, ClearType, EndSynchronizedUpdate};
@@ -20,6 +22,7 @@ pub struct Screen<W: Write> {
     painter: Painter,
     size: (u16, u16),
     shown: Option<Grid>,
+    shown_star: Option<char>,
     used_rows: usize,
 }
 
@@ -30,6 +33,7 @@ impl<W: Write> Screen<W> {
             painter,
             size,
             shown: None,
+            shown_star: None,
             used_rows: 0,
         }
     }
@@ -38,9 +42,10 @@ impl<W: Write> Screen<W> {
         self.size = size;
         self.painter.switch_to(palette);
         self.shown = None;
+        self.shown_star = None;
     }
 
-    pub fn draw(&mut self, scene: &Scene, grid: Grid) -> io::Result<()> {
+    pub fn draw(&mut self, scene: &Scene, grid: Grid, seconds: f32) -> io::Result<()> {
         let (columns, rows) = (usize::from(self.size.0), usize::from(self.size.1));
         self.used_rows = scene.height().min(rows.saturating_sub(1));
         if self.used_rows == 0 {
@@ -72,6 +77,10 @@ impl<W: Write> Screen<W> {
             }
             queue!(self.out, MoveToNextLine(1))?;
         }
+        queue!(self.out, RestorePosition)?;
+        if has_room_for_panel {
+            self.draw_star_in_name(scene, seconds)?;
+        }
         queue!(self.out, ResetColor, RestorePosition, EndSynchronizedUpdate)?;
         self.shown = Some(grid);
         self.out.flush()
@@ -80,6 +89,27 @@ impl<W: Write> Screen<W> {
     pub fn leave(&mut self) -> io::Result<()> {
         queue!(self.out, Print(NEXT_ROW.repeat(self.used_rows)))?;
         self.out.flush()
+    }
+
+    fn draw_star_in_name(&mut self, scene: &Scene, seconds: f32) -> io::Result<()> {
+        let star = twinkle(seconds);
+        let Some(spot) = scene.panel.star_in_name else {
+            return Ok(());
+        };
+        let row = scene.panel_top() + spot.row;
+        if row >= self.used_rows || self.shown_star == Some(star) {
+            return Ok(());
+        }
+        self.shown_star = Some(star);
+        if row > 0 {
+            queue!(self.out, MoveDown(row as u16))?;
+        }
+        queue!(
+            self.out,
+            MoveToColumn((scene.panel_left() + spot.column) as u16),
+            SetForegroundColor(self.painter.color(Ink::Star)),
+            Print(star)
+        )
     }
 
     fn draw_line(&mut self, left: usize, line: &Line) -> io::Result<()> {
