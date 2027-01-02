@@ -5,7 +5,7 @@
   <img src="docs/sky-dark.webp" width="100%" alt="A star spins in the center of a terminal. Hooks, skills, subagents, workflows, plugins and MCP logos orbit it, next to a list that counts and names each of them." />
 </picture>
 
-# Casyopea
+# casyopea
 
 **Your Claude Code or Codex setup, drawn as a solar system in the terminal.**
 
@@ -81,7 +81,7 @@ It reads the folder you are in, so a project with its own skills gets its own sy
 
 ## Privacy
 
-Casyopea only reads. It never changes your setup, never runs your hooks and never opens the network. Commands, tokens and
+casyopea only reads. It never changes your setup, never runs your hooks and never opens the network. Commands, tokens and
 environment variables are never shown, but the names of your skills and servers are, so look before you share a
 screenshot.
 
@@ -103,5 +103,5 @@ both are drawn as text in [`logos.txt`](crates/sky/assets/logos.txt) and [`shape
 
 [MIT](LICENSE) © João Angeloni
 
-Logos are drawn after [Simple Icons](https://simpleicons.org) and belong to their owners. Casyopea is not affiliated with
+Logos are drawn after [Simple Icons](https://simpleicons.org) and belong to their owners. casyopea is not affiliated with
 Anthropic, OpenAI or any of the brands it draws.

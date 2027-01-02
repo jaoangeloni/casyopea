@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for wanting to make Casyopea better. Small changes are the easiest to take in.
+Thank you for wanting to make casyopea better. Small changes are the easiest to take in.
 
 ## Before you start
 
@@ -12,7 +12,7 @@ Thank you for wanting to make Casyopea better. Small changes are the easiest to 
 
 [AGENTS.md](AGENTS.md) has the structure, the rules and recipes for the usual changes. The ones people trip on:
 
-- Casyopea only reads. It never writes to `~/.claude`, `~/.codex` or a project, and never opens the network.
+- casyopea only reads. It never writes to `~/.claude`, `~/.codex` or a project, and never opens the network.
 - No comments in the code: a good name says it instead.
 - No `unwrap` outside tests, no `unsafe`.
 - It stays light. Measure before adding a dependency.

@@ -85,7 +85,7 @@ def main():
     target, output = sys.argv[1], Path(sys.argv[2])
     packages = shipped_packages(metadata(target))
     intro = (
-        f"Casyopea includes the following {len(packages)} packages. "
+        f"casyopea includes the following {len(packages)} packages. "
         "Each one is listed with its license and the license files it ships with."
     )
     first_seen = {}

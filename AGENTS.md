@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Casyopea draws a Claude Code or Codex setup as an animated solar system of braille dots. It only ever reads those setups.
+casyopea draws a Claude Code or Codex setup as an animated solar system of braille dots. It only ever reads those setups.
 
 ## Commands
 

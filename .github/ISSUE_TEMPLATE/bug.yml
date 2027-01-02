@@ -1,5 +1,5 @@
 name: Bug
-description: Something is drawn wrong, or Casyopea does not start
+description: Something is drawn wrong, or casyopea does not start
 labels: [bug]
 body:
   - type: textarea
